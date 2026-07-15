@@ -1,0 +1,6 @@
+{
+    "printer_host": "192.168.1.XX",
+    "printer_serial": "01PXXXXXXXXXXXX",
+    "access_code": "XXXXXXXX",
+    "listen_port": 5151
+}
