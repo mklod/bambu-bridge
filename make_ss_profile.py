@@ -429,6 +429,10 @@ FILAMENTS = {
         "slowdown_below_layer_time": "4",
         "min_print_speed": "20",
     },
+    # Bambu stock values EXCEPT bed + cooling, which follow Polymaker's
+    # Warp-Free requirements (fiberon.polymaker.com): bed 40-50C ONLY (>50C
+    # disables the warp-free mechanism - do NOT use Bambu's 100C default),
+    # part cooling fan fully OFF, no cooling slowdown.
     "P1S Fiberon PA612-CF15": {
         "filament_type": "PA-CF",
         "filament_diameter": "1.75",
@@ -436,16 +440,16 @@ FILAMENTS = {
         "filament_density": "1.03",
         "temperature": "290",
         "first_layer_temperature": "290",
-        "bed_temperature": "100",
-        "first_layer_bed_temperature": "100",
+        "bed_temperature": "45",
+        "first_layer_bed_temperature": "45",
         "filament_max_volumetric_speed": "8",
-        "fan_always_on": "1",
-        "min_fan_speed": "10",
-        "max_fan_speed": "30",
-        "bridge_fan_speed": "40",
-        "disable_fan_first_layers": "3",
-        "full_fan_speed_layer": "2",
-        "slowdown_below_layer_time": "2",
+        "fan_always_on": "0",
+        "min_fan_speed": "0",
+        "max_fan_speed": "0",
+        "bridge_fan_speed": "0",
+        "disable_fan_first_layers": "1000",
+        "full_fan_speed_layer": "0",
+        "slowdown_below_layer_time": "0",
         "min_print_speed": "10",
     },
 }
