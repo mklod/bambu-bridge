@@ -381,18 +381,23 @@ PRINT = {
     "infill_extrusion_width": "0.45",
     "solid_infill_extrusion_width": "0.42",
     "top_infill_extrusion_width": "0.42",
-    "perimeter_speed": "80",
-    "external_perimeter_speed": "60",
-    "infill_speed": "150",
-    "solid_infill_speed": "120",
-    "top_solid_infill_speed": "60",
-    "travel_speed": "300",
-    "first_layer_speed": "30",
+    "perimeter_speed": "300",
+    "external_perimeter_speed": "200",
+    "infill_speed": "270",
+    "solid_infill_speed": "250",
+    "top_solid_infill_speed": "200",
+    "gap_fill_speed": "250",
+    "travel_speed": "500",
+    "first_layer_speed": "50",
     "bridge_speed": "50",
-    "default_acceleration": "6000",
+    "default_acceleration": "10000",
     "first_layer_acceleration": "500",
-    "perimeter_acceleration": "5000",
-    "external_perimeter_acceleration": "3000",
+    "perimeter_acceleration": "10000",
+    "external_perimeter_acceleration": "5000",
+    "infill_acceleration": "10000",
+    "solid_infill_acceleration": "10000",
+    "top_solid_infill_acceleration": "2000",
+    "travel_acceleration": "10000",
     "skirts": "0",
     "brim_width": "0",
 }
@@ -421,21 +426,35 @@ PHYSICAL = {
     "preset_names": "Bambu P1S 0.4 (bridge)",
 }
 
+PRESET_NAMES = {
+    "print": "0.20mm P1S (bridge)",
+    "filament": "PLA P1S (bridge)",
+    "printer": "Bambu P1S 0.4 (bridge)",
+    "physical_printer": "P1S-LAN",
+}
+
+
 def section(name, kv):
     return f"[{name}]\n" + "".join(f"{k} = {v}\n" for k, v in kv.items())
 
-bundle = "\n".join([
-    section("print:0.20mm P1S (bridge)", PRINT),
-    section("filament:PLA P1S (bridge)", FILAMENT),
-    section("printer:Bambu P1S 0.4 (bridge)", PRINTER),
-    section("physical_printer:P1S-LAN", PHYSICAL),
-    "[presets]\nprint = 0.20mm P1S (bridge)\nfilament = PLA P1S (bridge)\nprinter = Bambu P1S 0.4 (bridge)\n",
-])
-(OUT_DIR / "ss_p1s_bundle.ini").write_text(bundle, encoding="utf-8")
 
-flat = {}
-for d in (PRINT, FILAMENT, PRINTER):
-    flat.update(d)
-flat_text = "".join(f"{k} = {v}\n" for k, v in flat.items())
-(OUT_DIR / "ss_p1s_flat_validate.ini").write_text(flat_text, encoding="utf-8")
-print("wrote ss_p1s_bundle.ini and ss_p1s_flat_validate.ini")
+def main():
+    bundle = "\n".join([
+        section(f"print:{PRESET_NAMES['print']}", PRINT),
+        section(f"filament:{PRESET_NAMES['filament']}", FILAMENT),
+        section(f"printer:{PRESET_NAMES['printer']}", PRINTER),
+        section(f"physical_printer:{PRESET_NAMES['physical_printer']}", PHYSICAL),
+        f"[presets]\nprint = {PRESET_NAMES['print']}\nfilament = {PRESET_NAMES['filament']}\nprinter = {PRESET_NAMES['printer']}\n",
+    ])
+    (OUT_DIR / "ss_p1s_bundle.ini").write_text(bundle, encoding="utf-8")
+
+    flat = {}
+    for d in (PRINT, FILAMENT, PRINTER):
+        flat.update(d)
+    flat_text = "".join(f"{k} = {v}\n" for k, v in flat.items())
+    (OUT_DIR / "ss_p1s_flat_validate.ini").write_text(flat_text, encoding="utf-8")
+    print("wrote ss_p1s_bundle.ini and ss_p1s_flat_validate.ini")
+
+
+if __name__ == "__main__":
+    main()
