@@ -1,7 +1,8 @@
 # Seeds the P1S bridge presets straight into SuperSlicer's config directory
 # (%APPDATA%\SuperSlicer) - alternative to importing ss_p1s_bundle.ini via the
-# GUI. Existing presets are untouched; only the [presets] selections in
-# SuperSlicer.ini are pointed at the P1S trio. Run with SuperSlicer CLOSED.
+# GUI. Existing user presets are untouched (old bridge-named ones are removed);
+# the [presets] selections in SuperSlicer.ini are pointed at the P1S set.
+# Run with SuperSlicer CLOSED.
 import os
 import re
 import sys
@@ -9,7 +10,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from make_ss_profile import PRINT, FILAMENT, PRINTER, PHYSICAL, PRESET_NAMES
+from make_ss_profile import (PRINT, FILAMENTS, PRINTER, PHYSICAL,
+                             PRESET_NAMES, OLD_PRESET_FILES)
 
 SS_DIR = Path(os.environ["APPDATA"]) / "SuperSlicer"
 
@@ -28,12 +30,18 @@ def main():
     if not (SS_DIR / "SuperSlicer.ini").exists():
         sys.exit(f"{SS_DIR} not initialized - launch SuperSlicer once first")
 
+    for kind, name in OLD_PRESET_FILES:
+        old = SS_DIR / kind / f"{name}.ini"
+        if old.exists():
+            old.unlink()
+            print(f"removed old {old}")
+
     write_preset("print", PRESET_NAMES["print"], PRINT)
-    write_preset("filament", PRESET_NAMES["filament"], FILAMENT)
+    for fname, fdict in FILAMENTS.items():
+        write_preset("filament", fname, fdict)
     write_preset("printer", PRESET_NAMES["printer"], PRINTER)
 
     phys = dict(PHYSICAL)
-    phys.pop("preset_name", None)
     phys["preset_names"] = f"\"{PRESET_NAMES['printer']}\""
     write_preset("physical_printer", PRESET_NAMES["physical_printer"], phys)
 

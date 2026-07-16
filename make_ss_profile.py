@@ -4,7 +4,7 @@
 
 from pathlib import Path
 
-OUT_DIR = Path(r"C:\Tools\ss-bambu-bridge")
+OUT_DIR = Path(__file__).parent
 
 START_GCODE = r"""
 ;===== SuperSlicer port of Bambu P1S-0.4 start gcode (Orca 2.4.2, machine date 20250822) =====
@@ -366,14 +366,18 @@ PRINTER = {
     "printer_notes": "Bambu P1S via ss-bambu-bridge (127.0.0.1:5151). Smooth PEI / High Temp plate assumed; see start gcode comment for textured plate.",
 }
 
+# Derived from Bambu "0.20mm Standard @BBL X1C" (fdm_process_common merged in).
+# Stock infill is "crosshatch" which SS doesn't have; grid was Bambu's default
+# before crosshatch existed and is the closest match.
 PRINT = {
     "layer_height": "0.2",
     "first_layer_height": "0.2",
-    "perimeters": "3",
-    "top_solid_layers": "5",
+    "perimeters": "2",
+    "top_solid_layers": "3",
     "bottom_solid_layers": "3",
     "fill_density": "15%",
-    "fill_pattern": "gyroid",
+    "fill_pattern": "grid",
+    "seam_position": "aligned",
     "extrusion_width": "0.42",
     "first_layer_extrusion_width": "0.5",
     "perimeter_extrusion_width": "0.42",
@@ -402,36 +406,70 @@ PRINT = {
     "brim_width": "0",
 }
 
-FILAMENT = {
-    "filament_type": "PLA",
-    "filament_diameter": "1.75",
-    "temperature": "220",
-    "first_layer_temperature": "220",
-    "bed_temperature": "45",
-    "first_layer_bed_temperature": "45",
-    "filament_max_volumetric_speed": "21",
-    "fan_always_on": "1",
-    "min_fan_speed": "30",
-    "max_fan_speed": "100",
-    "bridge_fan_speed": "100",
-    "disable_fan_first_layers": "1",
-    "slowdown_below_layer_time": "4",
+# Filaments derived from Bambu stock profiles (fdm_filament_* chains merged):
+# "SUNLU PLA Matte @BBL X1C" and "Fiberon PA612-CF15 @BBL X1". Bed temps are
+# the hot_plate values (smooth PEI / High Temp plate).
+FILAMENTS = {
+    "P1S Sunlu PLA": {
+        "filament_type": "PLA",
+        "filament_diameter": "1.75",
+        "extrusion_multiplier": "0.98",
+        "filament_density": "1.3",
+        "temperature": "220",
+        "first_layer_temperature": "220",
+        "bed_temperature": "55",
+        "first_layer_bed_temperature": "55",
+        "filament_max_volumetric_speed": "21",
+        "fan_always_on": "1",
+        "min_fan_speed": "100",
+        "max_fan_speed": "100",
+        "bridge_fan_speed": "100",
+        "disable_fan_first_layers": "1",
+        "full_fan_speed_layer": "0",
+        "slowdown_below_layer_time": "4",
+        "min_print_speed": "20",
+    },
+    "P1S Fiberon PA612-CF15": {
+        "filament_type": "PA-CF",
+        "filament_diameter": "1.75",
+        "extrusion_multiplier": "0.96",
+        "filament_density": "1.03",
+        "temperature": "290",
+        "first_layer_temperature": "290",
+        "bed_temperature": "100",
+        "first_layer_bed_temperature": "100",
+        "filament_max_volumetric_speed": "8",
+        "fan_always_on": "1",
+        "min_fan_speed": "10",
+        "max_fan_speed": "30",
+        "bridge_fan_speed": "40",
+        "disable_fan_first_layers": "3",
+        "full_fan_speed_layer": "2",
+        "slowdown_below_layer_time": "2",
+        "min_print_speed": "10",
+    },
 }
 
 PHYSICAL = {
     "host_type": "octoprint",
     "print_host": "http://127.0.0.1:5151",
     "printhost_apikey": "bridge",
-    "preset_name": "Bambu P1S 0.4 (bridge)",
-    "preset_names": "Bambu P1S 0.4 (bridge)",
 }
 
 PRESET_NAMES = {
-    "print": "0.20mm P1S (bridge)",
-    "filament": "PLA P1S (bridge)",
-    "printer": "Bambu P1S 0.4 (bridge)",
-    "physical_printer": "P1S-LAN",
+    "print": "P1S 0.20mm",
+    "filament": "P1S Sunlu PLA",   # default selection; all FILAMENTS get written
+    "printer": "P1S 0.4",
+    "physical_printer": "P1S LAN",
 }
+
+# preset files from earlier naming schemes, cleaned up by the seeder
+OLD_PRESET_FILES = [
+    ("print", "0.20mm P1S (bridge)"),
+    ("filament", "PLA P1S (bridge)"),
+    ("printer", "Bambu P1S 0.4 (bridge)"),
+    ("physical_printer", "P1S-LAN"),
+]
 
 
 def section(name, kv):
@@ -439,17 +477,16 @@ def section(name, kv):
 
 
 def main():
-    bundle = "\n".join([
-        section(f"print:{PRESET_NAMES['print']}", PRINT),
-        section(f"filament:{PRESET_NAMES['filament']}", FILAMENT),
-        section(f"printer:{PRESET_NAMES['printer']}", PRINTER),
-        section(f"physical_printer:{PRESET_NAMES['physical_printer']}", PHYSICAL),
-        f"[presets]\nprint = {PRESET_NAMES['print']}\nfilament = {PRESET_NAMES['filament']}\nprinter = {PRESET_NAMES['printer']}\n",
-    ])
-    (OUT_DIR / "ss_p1s_bundle.ini").write_text(bundle, encoding="utf-8")
+    parts = [section(f"print:{PRESET_NAMES['print']}", PRINT)]
+    for fname, fdict in FILAMENTS.items():
+        parts.append(section(f"filament:{fname}", fdict))
+    parts.append(section(f"printer:{PRESET_NAMES['printer']}", PRINTER))
+    parts.append(section(f"physical_printer:{PRESET_NAMES['physical_printer']}", PHYSICAL))
+    parts.append(f"[presets]\nprint = {PRESET_NAMES['print']}\nfilament = {PRESET_NAMES['filament']}\nprinter = {PRESET_NAMES['printer']}\n")
+    (OUT_DIR / "ss_p1s_bundle.ini").write_text("\n".join(parts), encoding="utf-8")
 
     flat = {}
-    for d in (PRINT, FILAMENT, PRINTER):
+    for d in (PRINT, FILAMENTS[PRESET_NAMES["filament"]], PRINTER):
         flat.update(d)
     flat_text = "".join(f"{k} = {v}\n" for k, v in flat.items())
     (OUT_DIR / "ss_p1s_flat_validate.ini").write_text(flat_text, encoding="utf-8")
