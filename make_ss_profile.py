@@ -394,6 +394,13 @@ PRINT = {
     "travel_speed": "500",
     "first_layer_speed": "50",
     "bridge_speed": "50",
+    # Overhang slowdown. Orca/Bambu tiers by unsupported fraction of line
+    # width (25-50% -> 50mm/s, 50-75% -> 30, >75% -> 10); SS has a single
+    # threshold in % of NOZZLE diameter. Default 55% (=0.22mm) let a 45deg
+    # face (0.2mm unsupported/layer) run at full 200mm/s -> drooping edges.
+    # 25% (=0.1mm) matches where Orca's slowdown kicks in.
+    "overhangs_speed": "50",
+    "overhangs_width_speed": "25%",
     "default_acceleration": "10000",
     "first_layer_acceleration": "500",
     "perimeter_acceleration": "10000",
