@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-09-11 — Orca "Unknown error." on pause / filament runout
+
+- **Diagnosed:** printer pushed `gcode_state PAUSE`, `print_error 50364420` (`0300 8004` = "Filament ran out. Please load new filament."). Orca 2.4.2 showed "Unknown error." because `HMSQuery::should_disable_hms()` is true in Stealth Mode, so the `hms_en_01P.json` table is never downloaded, and Orca only bundles offline tables for H2-series serial prefixes (093/094/22E/239). Bridge not involved (Orca prints go direct; no bridge uploads since 2026-07-17).
+- **Fix:** `scripts/orca_hms_offline.py` fetches `hms_en_01P.json` + `hms_action_01P.json` from `e.bambulab.com` the way Orca does and installs them in `%APPDATA%\OrcaSlicer\hms\`; Orca's `load_from_local()` runs before the stealth check, so the tables are used with Stealth Mode still on. Installed on RYZEN (ver 202609072040). Verify at the next runout: dialog should read "Filament ran out..." with Resume/Load buttons.
+
 ## 2026-07-15 — v0.1.0: working end-to-end
 
 - **Protocol proven:** FTPS upload (implicit TLS :990) + MQTT `project_file` start (:8883) printed a test cube on the P1S with zero Bambu software. ACK `result: success`, state `RUNNING`, print completed.

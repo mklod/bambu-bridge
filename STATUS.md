@@ -25,3 +25,8 @@
 - Template metadata (preview image, time estimate on printer screen) reflects the template cube, not the actual job.
 - Windows-only installer; bridge.py itself is portable.
 - Only P1S tested.
+
+## 2026-09-11 — Orca "Unknown error." dialogs (not a bridge bug)
+
+- Orca (Stealth Mode ON) showed "Unknown error." + `[0300 8004]` on filament runout because it can't download the P1S (`01P`) HMS table and ships none offline. Installed `hms_en_01P.json` / `hms_action_01P.json` into `%APPDATA%\OrcaSlicer\hms\` via `scripts/orca_hms_offline.py`. Stealth Mode kept. Confirmation pending next runout/pause.
+- Bridge itself: healthy, listening on 5151, zero ERROR lines; no uploads since 2026-07-17 (Orca prints go direct).

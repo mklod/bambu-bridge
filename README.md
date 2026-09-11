@@ -80,6 +80,7 @@ Slice > **Send and Print**. Progress shows on the printer screen (or OrcaSlicer'
 | 502 "printer refused start" | printer busy or unfinished-job dialog on its screen |
 | Prints stopped working after firmware update | re-check LAN Only + Developer Mode are still ON |
 | Printer reachable by ping but nothing else | see lan-only-setup doc — you used a MAC blacklist instead of a WAN-only block |
+| Orca shows "Unknown error." + a hex code (e.g. `[0300 8004]`) on pause/filament runout | Orca Stealth Mode blocks HMS table download and no offline table ships for P1S serials (`01P`). Run `python scripts\orca_hms_offline.py` once (keeps Stealth Mode), or turn Stealth Mode off. Not a bridge issue: Orca talks to the printer directly. |
 
 ## Security notes
 
